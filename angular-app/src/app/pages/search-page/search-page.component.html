@@ -28,7 +28,7 @@
 <div class="footer-panel" *ngIf="(selectedDocuments$ | async) as selected">
   <app-selected-documents-panel
     [documents]="selected"
-    [isLoading]="(isGenerating$ | async) ?? false"
+    [isLoading]="(isGenerating$ | async) || false"
     (removeDocument)="toggleSelection($event)"
     (clearAll)="clearSelection()"
     (summarize)="summarize()"
@@ -36,9 +36,9 @@
 </div>
 
 <app-summary-panel
-  [isOpen]="(isSummaryOpen$ | async) ?? false"
+  [isOpen]="(isSummaryOpen$ | async) || false"
   [questions]="(summaryQuestions$ | async) || []"
-  [isLoading]="(isGenerating$ | async) ?? false"
+  [isLoading]="(isGenerating$ | async) || false"
   (closePanel)="closeSummary()"
 ></app-summary-panel>
 
