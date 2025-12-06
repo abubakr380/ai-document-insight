@@ -1,7 +1,7 @@
 import { useState, useMemo, useCallback } from "react";
 import { SearchHeader } from "@/components/SearchHeader";
 import { FilterSidebar } from "@/components/FilterSidebar";
-import { DocumentGrid } from "@/components/DocumentGrid";
+import { DocumentTable } from "@/components/DocumentTable";
 import { SelectedDocumentsPanel } from "@/components/SelectedDocumentsPanel";
 import { SummaryPanel } from "@/components/SummaryPanel";
 import { DocumentPreviewModal } from "@/components/DocumentPreviewModal";
@@ -177,7 +177,7 @@ const Index = () => {
         />
 
         <main className="flex-1 overflow-y-auto p-6 pb-32">
-          <DocumentGrid
+          <DocumentTable
             documents={filteredDocuments}
             selectedIds={selectedIds}
             onSelectDocument={handleSelectDocument}
