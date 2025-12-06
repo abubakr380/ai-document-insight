@@ -1,0 +1,32 @@
+<mat-card>
+  <div class="panel-header">
+    <div>
+      <div class="label">Selected documents</div>
+      <div class="count">{{ documents.length }} selected</div>
+    </div>
+    <div class="actions">
+      <button mat-button color="warn" (click)="clearAll.emit()" [disabled]="documents.length === 0">
+        Clear All
+      </button>
+      <button mat-flat-button color="primary" (click)="summarize.emit()" [disabled]="documents.length === 0 || isLoading">
+        <mat-spinner diameter="16" *ngIf="isLoading"></mat-spinner>
+        <span *ngIf="!isLoading">Summarize</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="chips" *ngIf="documents.length > 0; else emptyState">
+    <mat-chip-list>
+      <mat-chip *ngFor="let doc of documents" color="primary" selected>
+        {{ doc.title }}
+        <button mat-icon-button color="warn" (click)="removeDocument.emit(doc.id)">
+          <mat-icon>close</mat-icon>
+        </button>
+      </mat-chip>
+    </mat-chip-list>
+  </div>
+
+  <ng-template #emptyState>
+    <div class="empty">Select documents to summarize key findings.</div>
+  </ng-template>
+</mat-card>

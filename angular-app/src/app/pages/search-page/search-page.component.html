@@ -1,0 +1,48 @@
+<app-search-header
+  [searchQuery]="(filters$ | async)?.search || ''"
+  [resultCount]="(documents$ | async)?.length || 0"
+  (searchChange)="onSearchChange($event)"
+></app-search-header>
+
+<div class="app-content">
+  <aside class="sidebar" *ngIf="filters$ | async as filters">
+    <app-filter-sidebar
+      [filters]="filters"
+      (filtersChange)="onFilterChange($event)"
+      (clearFilters)="clearFilters()"
+    ></app-filter-sidebar>
+  </aside>
+
+  <main class="main-panel">
+    <div class="table-container" *ngIf="(documents$ | async) as docs">
+      <app-document-table
+        [documents]="docs"
+        [selectedIds]="(selectedIds$ | async) || []"
+        (selectDocument)="toggleSelection($event)"
+        (openDocument)="openPreview($event)"
+      ></app-document-table>
+    </div>
+  </main>
+</div>
+
+<div class="footer-panel" *ngIf="(selectedDocuments$ | async) as selected">
+  <app-selected-documents-panel
+    [documents]="selected"
+    [isLoading]="(isGenerating$ | async) ?? false"
+    (removeDocument)="toggleSelection($event)"
+    (clearAll)="clearSelection()"
+    (summarize)="summarize()"
+  ></app-selected-documents-panel>
+</div>
+
+<app-summary-panel
+  [isOpen]="(isSummaryOpen$ | async) ?? false"
+  [questions]="(summaryQuestions$ | async) || []"
+  [isLoading]="(isGenerating$ | async) ?? false"
+  (closePanel)="closeSummary()"
+></app-summary-panel>
+
+<app-document-preview-modal
+  [document]="(preview$ | async) || null"
+  (close)="closePreview()"
+></app-document-preview-modal>

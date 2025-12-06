@@ -1,0 +1,24 @@
+<div class="modal-backdrop" *ngIf="document">
+  <mat-card class="modal-card">
+    <div class="modal-header">
+      <div>
+        <div class="title">{{ document?.title }}</div>
+        <div class="muted">{{ document?.document_number }} • {{ document?.author }}</div>
+      </div>
+      <button mat-icon-button (click)="close.emit()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+
+    <mat-divider></mat-divider>
+
+    <div class="meta">
+      <div>Airworthiness: {{ document?.airworthiness_classification }}</div>
+      <div>Engine: {{ document?.engine_series }}</div>
+      <div>Date: {{ document?.date | date: 'yyyy-MM-dd' }}</div>
+      <div>Relevance: {{ document?.relevance_score | number: '1.2-2' }}</div>
+    </div>
+
+    <p class="excerpt">{{ document?.excerpt }}</p>
+  </mat-card>
+</div>
