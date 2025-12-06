@@ -1,0 +1,189 @@
+<div class="app-shell">
+  <header class="header">
+    <div>
+      <p class="eyebrow">Semantic document search</p>
+      <h1>{{ title }}</h1>
+      <p class="subtitle">
+        Retrieve documents with semantic filters, preview them quickly, and generate a
+        focused summary by answering common maintenance questions.
+      </p>
+    </div>
+    <div class="search-group">
+      <label class="input-label" for="search">Search</label>
+      <input
+        id="search"
+        type="text"
+        [(ngModel)]="filters.search"
+        placeholder="Search by title, author, or document number"
+      />
+      <span class="result-count">{{ filteredDocuments.length }} results</span>
+    </div>
+  </header>
+
+  <div class="content-area">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h2>Filters</h2>
+        <button class="text-button" (click)="clearFilters()">Clear all</button>
+      </div>
+
+      <div class="field">
+        <label class="input-label">Airworthiness classification</label>
+        <div class="option-list">
+          <label *ngFor="let option of airworthinessOptions">
+            <input
+              type="checkbox"
+              [checked]="filters.airworthiness.includes(option)"
+              (change)="updateAirworthiness(option, $event.target.checked)"
+            />
+            <span>{{ option }}</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="input-label">Engine series</label>
+        <div class="option-list">
+          <label *ngFor="let option of engineSeriesOptions">
+            <input
+              type="checkbox"
+              [checked]="filters.engineSeries.includes(option)"
+              (change)="updateEngineSeries(option, $event.target.checked)"
+            />
+            <span>{{ option }}</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="field two-column">
+        <div>
+          <label class="input-label" for="dateFrom">Date from</label>
+          <input id="dateFrom" type="date" [(ngModel)]="filters.dateFrom" />
+        </div>
+        <div>
+          <label class="input-label" for="dateTo">Date to</label>
+          <input id="dateTo" type="date" [(ngModel)]="filters.dateTo" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="input-label" for="author">Author</label>
+        <input id="author" type="text" [(ngModel)]="filters.author" placeholder="Filter by author" />
+      </div>
+    </aside>
+
+    <main class="results">
+      <div class="table-card">
+        <div class="table-head">
+          <h2>Search results</h2>
+          <p class="muted">Select the documents you want to summarize.</p>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th></th>
+                <th>Title</th>
+                <th>Author</th>
+                <th>Airworthiness</th>
+                <th>Engine series</th>
+                <th>Date</th>
+                <th>Score</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let doc of filteredDocuments">
+                <td>
+                  <input
+                    type="checkbox"
+                    [checked]="selectedIds.includes(doc.id)"
+                    (change)="toggleSelection(doc.id)"
+                    aria-label="Select document"
+                  />
+                </td>
+                <td>
+                  <button class="link" (click)="openPreview(doc)">{{ doc.title }}</button>
+                  <p class="muted small">{{ doc.document_number }}</p>
+                </td>
+                <td>{{ doc.author }}</td>
+                <td>{{ doc.airworthiness_classification }}</td>
+                <td>{{ doc.engine_series }}</td>
+                <td>{{ doc.date }}</td>
+                <td>{{ doc.relevance_score | number: '1.0-2' }}</td>
+              </tr>
+              <tr *ngIf="filteredDocuments.length === 0">
+                <td colspan="7" class="muted empty">No documents match your filters.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <section class="selection-panel" *ngIf="selectedDocuments.length > 0">
+    <div>
+      <h3>Selected documents</h3>
+      <p class="muted">{{ selectedDocuments.length }} documents ready for summarization.</p>
+      <div class="chip-row">
+        <span class="chip" *ngFor="let doc of selectedDocuments">
+          {{ doc.title }}
+          <button (click)="toggleSelection(doc.id)" aria-label="Remove document">×</button>
+        </span>
+      </div>
+    </div>
+    <div class="selection-actions">
+      <button class="text-button" (click)="clearSelection()">Clear selection</button>
+      <button class="primary" [disabled]="isGenerating" (click)="summarize()">
+        {{ isGenerating ? 'Generating...' : 'Generate summary' }}
+      </button>
+    </div>
+  </section>
+
+  <div class="modal" *ngIf="previewDocument">
+    <div class="modal-backdrop" (click)="closePreview()"></div>
+    <div class="modal-content">
+      <header class="modal-header">
+        <div>
+          <p class="eyebrow">{{ previewDocument?.document_number }}</p>
+          <h2>{{ previewDocument?.title }}</h2>
+          <p class="muted">
+            {{ previewDocument?.author }} · {{ previewDocument?.date }} ·
+            {{ previewDocument?.airworthiness_classification }} · {{ previewDocument?.engine_series }}
+          </p>
+        </div>
+        <button class="text-button" (click)="closePreview()">Close</button>
+      </header>
+      <p>{{ previewDocument?.excerpt }}</p>
+    </div>
+  </div>
+
+  <div class="modal" *ngIf="isSummaryOpen">
+    <div class="modal-backdrop" (click)="closeSummary()"></div>
+    <div class="modal-content wide">
+      <header class="modal-header">
+        <div>
+          <p class="eyebrow">Automated Q&A summary</p>
+          <h2>Highlights from selected documents</h2>
+          <p class="muted">
+            Answers stream in sequence to mimic AI reasoning across your chosen references.
+          </p>
+        </div>
+        <button class="text-button" (click)="closeSummary()">Close</button>
+      </header>
+      <div class="qa-list">
+        <div class="qa-card" *ngFor="let item of questions">
+          <div class="qa-header">
+            <span class="badge">Q</span>
+            <h3>{{ item.question }}</h3>
+          </div>
+          <p class="answer" [class.loading]="item.isLoading">
+            {{ item.answer || 'Awaiting answer...' }}
+          </p>
+          <p class="status" *ngIf="item.isLoading">Streaming answer...</p>
+          <p class="status complete" *ngIf="item.isComplete && !item.isLoading">Complete</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
