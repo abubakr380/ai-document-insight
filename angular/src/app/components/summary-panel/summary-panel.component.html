@@ -1,0 +1,17 @@
+<div class="summary-drawer" *ngIf="isOpen">
+  <div class="header-row">
+    <h2>AI Summary</h2>
+    <button class="btn ghost small" (click)="close.emit()">Close</button>
+  </div>
+  <p class="helper">Streaming responses for your selected documents.</p>
+  <div *ngFor="let q of questions" class="summary-card">
+    <strong>{{ q.question }}</strong>
+    <div class="progress-bar" *ngIf="q.isLoading">
+      <span [style.width.%]="60"></span>
+    </div>
+    <p class="helper" *ngIf="q.isLoading">Generating...</p>
+    <p *ngIf="!q.isLoading">{{ q.answer || 'Awaiting answer...' }}</p>
+    <div class="badge score" *ngIf="q.isComplete">Complete</div>
+  </div>
+  <div *ngIf="isGenerating" class="helper">Processing next answer...</div>
+</div>

@@ -1,0 +1,27 @@
+<section class="document-grid">
+  <article
+    *ngFor="let doc of documents"
+    class="document-card"
+    [class.selected]="selectedIds.includes(doc.id)"
+  >
+    <div class="avatar">{{ getInitials(doc.title) }}</div>
+    <div class="document-meta">
+      <div class="title-row">
+        <h4>{{ doc.title }}</h4>
+        <div class="badges">
+          <span class="badge primary">{{ doc.airworthiness_classification }}</span>
+          <span class="badge">{{ doc.engine_series }}</span>
+          <span class="badge score">{{ doc.relevance_score | percent:'1.0-0' }}</span>
+        </div>
+      </div>
+      <p>{{ doc.excerpt }}</p>
+      <p class="helper">By {{ doc.author }} · {{ doc.document_number }} · {{ doc.date }}</p>
+    </div>
+    <div class="doc-actions">
+      <button class="btn ghost small" (click)="preview.emit(doc)">Preview</button>
+      <button class="btn primary small" (click)="toggleSelect.emit(doc.id)">
+        {{ selectedIds.includes(doc.id) ? 'Remove' : 'Select' }}
+      </button>
+    </div>
+  </article>
+</section>

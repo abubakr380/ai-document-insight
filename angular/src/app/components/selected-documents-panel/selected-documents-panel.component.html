@@ -1,0 +1,14 @@
+<div class="selection-bar" *ngIf="documents.length > 0">
+  <div class="selection-docs">
+    <div class="selection-pill" *ngFor="let doc of documents">
+      <span>{{ doc.title }}</span>
+      <button class="btn ghost small" (click)="remove.emit(doc.id)">✕</button>
+    </div>
+  </div>
+  <div class="selection-actions">
+    <button class="btn ghost small" (click)="clearAll.emit()">Clear All</button>
+    <button class="btn primary" [disabled]="isLoading" (click)="summarize.emit()">
+      {{ isLoading ? 'Generating...' : 'Summarize' }}
+    </button>
+  </div>
+</div>

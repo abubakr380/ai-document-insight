@@ -1,0 +1,59 @@
+<aside class="filter-sidebar">
+  <div class="header-row">
+    <h2>Filters</h2>
+    <button class="btn ghost small" (click)="clearFilters.emit()">Clear</button>
+  </div>
+
+  <h3>Author</h3>
+  <input
+    type="text"
+    class="search-input"
+    placeholder="Filter by author"
+    [value]="filters.author"
+    (input)="updateAuthor(($event.target as HTMLInputElement).value)"
+  />
+
+  <h3>Airworthiness</h3>
+  <div>
+    <button
+      *ngFor="let option of airworthiness"
+      class="filter-chip"
+      [class.active]="filters.airworthiness.includes(option)"
+      (click)="toggleAirworthiness(option)"
+    >
+      {{ option }}
+    </button>
+  </div>
+
+  <h3>Engine Series</h3>
+  <div>
+    <button
+      *ngFor="let series of engines"
+      class="filter-chip"
+      [class.active]="filters.engineSeries.includes(series)"
+      (click)="toggleEngine(series)"
+    >
+      {{ series }}
+    </button>
+  </div>
+
+  <h3>Date Range</h3>
+  <label>
+    From
+    <input
+      type="date"
+      class="search-input"
+      [value]="filters.dateFrom"
+      (input)="updateDate('dateFrom', ($event.target as HTMLInputElement).value)"
+    />
+  </label>
+  <label>
+    To
+    <input
+      type="date"
+      class="search-input"
+      [value]="filters.dateTo"
+      (input)="updateDate('dateTo', ($event.target as HTMLInputElement).value)"
+    />
+  </label>
+</aside>

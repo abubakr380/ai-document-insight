@@ -1,0 +1,16 @@
+<header class="search-header">
+  <div class="title-block">
+    <h1>AI Document Insight</h1>
+    <p>Semantic search across maintenance documentation</p>
+  </div>
+  <div class="search-actions">
+    <input
+      type="text"
+      class="search-input"
+      placeholder="Search documents, authors, or numbers"
+      [value]="searchQuery"
+      (input)="searchChange.emit(($event.target as HTMLInputElement).value)"
+    />
+    <div class="stat-badge">{{ resultCount }} results</div>
+  </div>
+</header>

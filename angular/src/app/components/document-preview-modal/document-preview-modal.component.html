@@ -1,0 +1,10 @@
+<div class="modal-backdrop" *ngIf="document">
+  <div class="modal">
+    <div class="header-row">
+      <h3>{{ document?.title }}</h3>
+      <button class="btn ghost small" (click)="close.emit()">Close</button>
+    </div>
+    <p class="helper">{{ document?.document_number }} · {{ document?.date }} · {{ document?.engine_series }}</p>
+    <p>{{ document?.excerpt }}</p>
+  </div>
+</div>

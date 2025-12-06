@@ -1,0 +1,44 @@
+<div class="app-shell">
+  <app-search-header
+    [searchQuery]="filters.search"
+    [resultCount]="filteredDocuments.length"
+    (searchChange)="onSearchChange($event)"
+  ></app-search-header>
+
+  <div class="content-area">
+    <app-filter-sidebar
+      [filters]="filters"
+      (filtersChange)="onFilterChange($event)"
+      (clearFilters)="clearFilters()"
+    ></app-filter-sidebar>
+
+    <main class="document-list">
+      <app-document-table
+        [documents]="filteredDocuments"
+        [selectedIds]="selectedIds"
+        (toggleSelect)="toggleSelect($event)"
+        (preview)="openPreview($event)"
+      ></app-document-table>
+    </main>
+  </div>
+
+  <app-selected-documents-panel
+    [documents]="selectedDocuments"
+    [isLoading]="isGenerating"
+    (remove)="toggleSelect($event)"
+    (clearAll)="clearSelection()"
+    (summarize)="summarize()"
+  ></app-selected-documents-panel>
+
+  <app-summary-panel
+    [isOpen]="isSummaryOpen"
+    [questions]="questions"
+    [isGenerating]="isGenerating"
+    (close)="isSummaryOpen = false"
+  ></app-summary-panel>
+
+  <app-document-preview-modal
+    [document]="previewDocument"
+    (close)="closePreview()"
+  ></app-document-preview-modal>
+</div>
