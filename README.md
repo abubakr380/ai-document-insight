@@ -4,16 +4,21 @@ This repository now contains the Angular 10 implementation of the document insig
 
 ## Getting started
 
-1. Install dependencies (Angular CLI is included as a dev dependency):
+1. Use Node 14 for compatibility with the Angular 10 toolchain (an `.nvmrc` is provided in `angular-app/`):
+   ```sh
+   cd angular-app
+   nvm use
+   ```
+2. Install dependencies (Angular CLI is included as a dev dependency):
    ```sh
    cd angular-app
    npm install
    ```
-2. Run the development server:
+3. Run the development server:
    ```sh
    npm start
    ```
-3. Create a production build:
+4. Create a production build:
    ```sh
    npm run build
    ```
