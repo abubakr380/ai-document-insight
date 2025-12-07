@@ -1,10 +1,15 @@
 import { useState, useMemo, useCallback } from "react";
+import {
+  ResizablePanelGroup,
+  ResizablePanel,
+  ResizableHandle,
+} from "@/components/ui/resizable";
 import { SearchHeader } from "@/components/SearchHeader";
 import { FilterSidebar } from "@/components/FilterSidebar";
 import { DocumentTable } from "@/components/DocumentTable";
 import { SelectedDocumentsPanel } from "@/components/SelectedDocumentsPanel";
-import { SummaryPanel } from "@/components/SummaryPanel";
-import { DocumentPreviewModal } from "@/components/DocumentPreviewModal";
+import { SummaryInlinePanel } from "@/components/SummaryInlinePanel";
+import { DocumentPreviewPanel } from "@/components/DocumentPreviewPanel";
 import { Document, FilterState, SummaryQuestion } from "@/types/document";
 import { mockDocuments, summaryQuestions } from "@/data/mockDocuments";
 
@@ -21,14 +26,13 @@ const Index = () => {
   const [filters, setFilters] = useState<FilterState>(initialFilters);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [previewDocument, setPreviewDocument] = useState<Document | null>(null);
-  const [isSummaryOpen, setIsSummaryOpen] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const [questions, setQuestions] = useState<SummaryQuestion[]>([]);
+  const [showSummary, setShowSummary] = useState(false);
 
   // Filter documents
   const filteredDocuments = useMemo(() => {
     return mockDocuments.filter((doc) => {
-      // Search filter
       if (filters.search) {
         const searchLower = filters.search.toLowerCase();
         const matchesSearch =
@@ -39,28 +43,24 @@ const Index = () => {
         if (!matchesSearch) return false;
       }
 
-      // Airworthiness filter
       if (filters.airworthiness.length > 0) {
         if (!filters.airworthiness.includes(doc.airworthiness_classification)) {
           return false;
         }
       }
 
-      // Engine series filter
       if (filters.engineSeries.length > 0) {
         if (!filters.engineSeries.includes(doc.engine_series)) {
           return false;
         }
       }
 
-      // Author filter
       if (filters.author) {
         if (!doc.author.toLowerCase().includes(filters.author.toLowerCase())) {
           return false;
         }
       }
 
-      // Date filters
       if (filters.dateFrom) {
         if (new Date(doc.date) < new Date(filters.dateFrom)) {
           return false;
@@ -101,9 +101,8 @@ const Index = () => {
   // Simulate streaming summary generation
   const handleSummarize = useCallback(async () => {
     setIsGenerating(true);
-    setIsSummaryOpen(true);
+    setShowSummary(true);
 
-    // Initialize questions
     const initialQuestions: SummaryQuestion[] = summaryQuestions.map((q, i) => ({
       id: `q-${i}`,
       question: q,
@@ -113,31 +112,27 @@ const Index = () => {
     }));
     setQuestions(initialQuestions);
 
-    // Simulate streaming for each question
     for (let i = 0; i < summaryQuestions.length; i++) {
-      // Mark current question as loading
       setQuestions((prev) =>
         prev.map((q, idx) =>
           idx === i ? { ...q, isLoading: true } : q
         )
       );
 
-      // Simulate streaming text
       const mockAnswers = [
-        "Based on the selected documents, the key maintenance requirements include regular inspection intervals, component replacement schedules, and adherence to manufacturer specifications. Each document outlines specific procedures for their respective engine systems.",
-        "Critical safety precautions include: lockout/tagout procedures, proper PPE usage, verification of system depressurization, and following hot work permits when applicable. Always ensure proper grounding of equipment.",
-        "Recommended inspection intervals vary by component: 500 flight hours for visual inspections, 1000 hours for detailed inspections, and major overhauls at 5000-10000 hours depending on the engine series.",
-        "Required tools include calibrated torque wrenches, borescope equipment, dial indicators, specialized engine lifting fixtures, and manufacturer-approved measuring devices. All tools must be within calibration dates.",
-        "Common failure modes include: bearing wear, blade tip erosion, seal degradation, and fuel nozzle coking. Early detection through vibration monitoring and performance trending is recommended.",
-        "Technicians must hold appropriate A&P certificates with specific engine type ratings. Some procedures require Inspector Authorization (IA) approval. Training records must be current.",
+        "Based on the selected documents, the key maintenance requirements include regular inspection intervals, component replacement schedules, and adherence to manufacturer specifications.",
+        "Critical safety precautions include: lockout/tagout procedures, proper PPE usage, verification of system depressurization, and following hot work permits when applicable.",
+        "Recommended inspection intervals vary by component: 500 flight hours for visual inspections, 1000 hours for detailed inspections, and major overhauls at 5000-10000 hours.",
+        "Required tools include calibrated torque wrenches, borescope equipment, dial indicators, specialized engine lifting fixtures, and manufacturer-approved measuring devices.",
+        "Common failure modes include: bearing wear, blade tip erosion, seal degradation, and fuel nozzle coking. Early detection through monitoring is recommended.",
+        "Technicians must hold appropriate A&P certificates with specific engine type ratings. Some procedures require Inspector Authorization (IA) approval.",
       ];
 
       const answer = mockAnswers[i];
       let currentAnswer = "";
 
-      // Stream character by character
       for (let j = 0; j < answer.length; j++) {
-        await new Promise((resolve) => setTimeout(resolve, 15));
+        await new Promise((resolve) => setTimeout(resolve, 10));
         currentAnswer += answer[j];
         const streamedAnswer = currentAnswer;
         setQuestions((prev) =>
@@ -147,15 +142,13 @@ const Index = () => {
         );
       }
 
-      // Mark question as complete
       setQuestions((prev) =>
         prev.map((q, idx) =>
           idx === i ? { ...q, isLoading: false, isComplete: true } : q
         )
       );
 
-      // Small delay between questions
-      await new Promise((resolve) => setTimeout(resolve, 200));
+      await new Promise((resolve) => setTimeout(resolve, 150));
     }
 
     setIsGenerating(false);
@@ -176,14 +169,41 @@ const Index = () => {
           onClearFilters={handleClearFilters}
         />
 
-        <main className="flex-1 overflow-y-auto p-6 pb-32">
-          <DocumentTable
-            documents={filteredDocuments}
-            selectedIds={selectedIds}
-            onSelectDocument={handleSelectDocument}
-            onDocumentClick={handleDocumentClick}
-          />
-        </main>
+        <ResizablePanelGroup direction="horizontal" className="flex-1">
+          {/* Main content - Document Table */}
+          <ResizablePanel defaultSize={50} minSize={30}>
+            <div className="flex flex-col h-full">
+              <main className="flex-1 overflow-y-auto p-4 pb-24">
+                <DocumentTable
+                  documents={filteredDocuments}
+                  selectedIds={selectedIds}
+                  onSelectDocument={handleSelectDocument}
+                  onDocumentClick={handleDocumentClick}
+                />
+              </main>
+            </div>
+          </ResizablePanel>
+
+          <ResizableHandle withHandle />
+
+          {/* Summary Panel */}
+          <ResizablePanel defaultSize={25} minSize={15}>
+            <SummaryInlinePanel
+              questions={questions}
+              isVisible={showSummary || questions.length > 0}
+            />
+          </ResizablePanel>
+
+          <ResizableHandle withHandle />
+
+          {/* Document Preview Panel */}
+          <ResizablePanel defaultSize={25} minSize={15}>
+            <DocumentPreviewPanel
+              document={previewDocument}
+              onClose={() => setPreviewDocument(null)}
+            />
+          </ResizablePanel>
+        </ResizablePanelGroup>
       </div>
 
       <SelectedDocumentsPanel
@@ -192,18 +212,6 @@ const Index = () => {
         onClearAll={handleClearSelection}
         onSummarize={handleSummarize}
         isLoading={isGenerating}
-      />
-
-      <SummaryPanel
-        isOpen={isSummaryOpen}
-        onClose={() => setIsSummaryOpen(false)}
-        questions={questions}
-      />
-
-      <DocumentPreviewModal
-        document={previewDocument}
-        isOpen={!!previewDocument}
-        onClose={() => setPreviewDocument(null)}
       />
     </div>
   );
