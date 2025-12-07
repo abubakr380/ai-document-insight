@@ -9,7 +9,7 @@ import { FilterSidebar } from "@/components/FilterSidebar";
 import { DocumentTable } from "@/components/DocumentTable";
 import { SelectedDocumentsPanel } from "@/components/SelectedDocumentsPanel";
 import { SummaryInlinePanel } from "@/components/SummaryInlinePanel";
-import { DocumentPreviewPanel } from "@/components/DocumentPreviewPanel";
+import { DocumentPreviewModal } from "@/components/DocumentPreviewModal";
 import { Document, FilterState, SummaryQuestion } from "@/types/document";
 import { mockDocuments, summaryQuestions } from "@/data/mockDocuments";
 
@@ -94,8 +94,11 @@ const Index = () => {
     setFilters(initialFilters);
   }, []);
 
+  const [previewOpen, setPreviewOpen] = useState(false);
+
   const handleDocumentClick = useCallback((document: Document) => {
     setPreviewDocument(document);
+    setPreviewOpen(true);
   }, []);
 
   // Simulate streaming summary generation
@@ -171,7 +174,7 @@ const Index = () => {
 
         <ResizablePanelGroup direction="horizontal" className="flex-1">
           {/* Main content - Document Table */}
-          <ResizablePanel defaultSize={50} minSize={30}>
+          <ResizablePanel defaultSize={65} minSize={40}>
             <div className="flex flex-col h-full">
               <main className="flex-1 overflow-y-auto p-4 pb-24">
                 <DocumentTable
@@ -187,24 +190,20 @@ const Index = () => {
           <ResizableHandle withHandle />
 
           {/* Summary Panel */}
-          <ResizablePanel defaultSize={25} minSize={15}>
+          <ResizablePanel defaultSize={35} minSize={20}>
             <SummaryInlinePanel
               questions={questions}
               isVisible={showSummary || questions.length > 0}
             />
           </ResizablePanel>
-
-          <ResizableHandle withHandle />
-
-          {/* Document Preview Panel */}
-          <ResizablePanel defaultSize={25} minSize={15}>
-            <DocumentPreviewPanel
-              document={previewDocument}
-              onClose={() => setPreviewDocument(null)}
-            />
-          </ResizablePanel>
         </ResizablePanelGroup>
       </div>
+
+      <DocumentPreviewModal
+        document={previewDocument}
+        open={previewOpen}
+        onOpenChange={setPreviewOpen}
+      />
 
       <SelectedDocumentsPanel
         documents={selectedDocuments}
