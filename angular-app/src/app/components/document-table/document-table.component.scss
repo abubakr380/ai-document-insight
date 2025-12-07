@@ -1,6 +1,6 @@
 table {
   width: 100%;
-  color: white;
+  color: inherit;
 }
 
 th {
@@ -22,5 +22,5 @@ td {
 }
 
 .mat-row:nth-child(even) {
-  background: rgba(255, 255, 255, 0.02);
+  background: #f8fafc;
 }

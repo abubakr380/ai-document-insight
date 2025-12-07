@@ -1,13 +1,13 @@
-@import '~@angular/material/prebuilt-themes/deeppurple-amber.css';
+@import '~@angular/material/prebuilt-themes/indigo-pink.css';
 
 :root {
-  --bg: #0f172a;
-  --card: #111827;
-  --surface: #1f2937;
-  --muted: #9ca3af;
-  --primary: #60a5fa;
+  --bg: #f5f7fb;
+  --card: #ffffff;
+  --surface: #eef2ff;
+  --muted: #4b5563;
+  --primary: #2563eb;
   --accent: #a855f7;
-  --border: #1f2937;
+  --border: #e5e7eb;
 }
 
 * {
@@ -20,7 +20,7 @@ body, html {
   width: 100%;
   height: 100%;
   background: var(--bg);
-  color: white;
+  color: #0f172a;
   font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
 
@@ -57,18 +57,18 @@ a { color: var(--primary); }
 .footer-panel {
   position: sticky;
   bottom: 0;
-  background: rgba(17, 24, 39, 0.95);
+  background: rgba(255, 255, 255, 0.92);
   border-top: 1px solid var(--border);
   backdrop-filter: blur(12px);
 }
 
 .mat-card {
   background: var(--card);
-  color: white;
+  color: #0f172a;
 }
 
 .mat-form-field-appearance-fill .mat-form-field-flex {
-  background-color: #111827;
+  background-color: #f3f4f6;
 }
 
 .table-container {
@@ -76,6 +76,7 @@ a { color: var(--primary); }
   border: 1px solid var(--border);
   border-radius: 12px;
   overflow: hidden;
+  box-shadow: 0 10px 35px rgba(15, 23, 42, 0.08);
 }
 
 .table-row {
@@ -84,13 +85,13 @@ a { color: var(--primary); }
 }
 
 .table-row:hover {
-  background: rgba(96, 165, 250, 0.12);
+  background: rgba(37, 99, 235, 0.08);
 }
 
 .summary-chip {
   border-radius: 8px;
-  background: rgba(96, 165, 250, 0.12);
-  color: #dbeafe;
+  background: rgba(37, 99, 235, 0.12);
+  color: #1e3a8a;
   padding: 0.35rem 0.75rem;
   display: inline-flex;
   align-items: center;
@@ -100,7 +101,7 @@ a { color: var(--primary); }
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.65);
+  background: rgba(0, 0, 0, 0.35);
   display: flex;
   justify-content: center;
   align-items: center;
