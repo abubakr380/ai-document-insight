@@ -1,0 +1,26 @@
+<mat-card class="summary" *ngIf="isOpen">
+  <div class="summary__header">
+    <div>
+      <div class="label">Generated summary</div>
+      <div class="muted">Streaming answers to your questions.</div>
+    </div>
+    <button mat-icon-button (click)="closePanel.emit()" matTooltip="Close">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="summary__content">
+    <div class="question" *ngFor="let q of questions">
+      <div class="summary-chip">
+        <mat-icon>quiz</mat-icon>
+        {{ q.question }}
+      </div>
+      <div class="answer">
+        <mat-progress-spinner *ngIf="q.isLoading" mode="indeterminate" diameter="24"></mat-progress-spinner>
+        <span *ngIf="!q.isLoading">{{ q.answer }}</span>
+      </div>
+    </div>
+
+    <div class="muted" *ngIf="isLoading && questions.length === 0">Preparing questions...</div>
+  </div>
+</mat-card>

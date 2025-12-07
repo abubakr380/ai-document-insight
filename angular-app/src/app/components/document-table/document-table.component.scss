@@ -1,0 +1,26 @@
+table {
+  width: 100%;
+  color: white;
+}
+
+th {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+td {
+  vertical-align: top;
+}
+
+.title {
+  font-weight: 600;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.mat-row:nth-child(even) {
+  background: rgba(255, 255, 255, 0.02);
+}

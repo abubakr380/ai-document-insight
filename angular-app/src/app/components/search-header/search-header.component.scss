@@ -1,0 +1,42 @@
+.header-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: linear-gradient(90deg, #111827, #0f172a);
+  border-bottom: 1px solid var(--border);
+}
+
+.toolbar-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  gap: 1rem;
+}
+
+.app-title {
+  font-weight: 700;
+  font-size: 1.15rem;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.search-field {
+  min-width: 340px;
+  flex: 1;
+}
+
+@media (max-width: 720px) {
+  .toolbar-content {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .search-field {
+    width: 100%;
+    min-width: unset;
+  }
+}

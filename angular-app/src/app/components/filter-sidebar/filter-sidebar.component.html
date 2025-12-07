@@ -1,0 +1,41 @@
+<form [formGroup]="form" class="filters">
+  <div class="filters__header">
+    <h3>Filters</h3>
+    <button mat-button color="accent" type="button" (click)="resetFilters()">Clear</button>
+  </div>
+
+  <mat-form-field appearance="fill">
+    <mat-label>Search</mat-label>
+    <input matInput formControlName="search" placeholder="Title, author, number" />
+  </mat-form-field>
+
+  <mat-form-field appearance="fill">
+    <mat-label>Airworthiness</mat-label>
+    <mat-select formControlName="airworthiness" multiple>
+      <mat-option *ngFor="let option of airworthiness" [value]="option">{{ option }}</mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="fill">
+    <mat-label>Engine series</mat-label>
+    <mat-select formControlName="engineSeries" multiple>
+      <mat-option *ngFor="let option of engineSeries" [value]="option">{{ option }}</mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <div class="date-row">
+    <mat-form-field appearance="fill">
+      <mat-label>Date from</mat-label>
+      <input matInput formControlName="dateFrom" type="date" />
+    </mat-form-field>
+    <mat-form-field appearance="fill">
+      <mat-label>Date to</mat-label>
+      <input matInput formControlName="dateTo" type="date" />
+    </mat-form-field>
+  </div>
+
+  <mat-form-field appearance="fill">
+    <mat-label>Author</mat-label>
+    <input matInput formControlName="author" placeholder="Author" />
+  </mat-form-field>
+</form>

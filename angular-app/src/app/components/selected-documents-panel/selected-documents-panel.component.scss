@@ -1,0 +1,42 @@
+mat-card {
+  border-radius: 12px;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.label {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.count {
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.chips {
+  margin-top: 0.75rem;
+}
+
+mat-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.empty {
+  color: var(--muted);
+  margin-top: 0.5rem;
+}

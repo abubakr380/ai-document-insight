@@ -1,0 +1,17 @@
+<mat-toolbar color="primary" class="header-toolbar">
+  <div class="toolbar-content">
+    <div>
+      <div class="app-title">AI Document Insight</div>
+      <div class="subtitle">{{ resultCount }} results</div>
+    </div>
+    <mat-form-field appearance="fill" class="search-field">
+      <mat-label>Search documents</mat-label>
+      <input
+        matInput
+        [value]="searchQuery"
+        (input)="searchChange.emit($any($event.target).value)"
+        placeholder="Search by title, author, or number"
+      />
+    </mat-form-field>
+  </div>
+</mat-toolbar>
