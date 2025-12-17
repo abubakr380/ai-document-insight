@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useRef } from "react";
 import {
   ResizablePanelGroup,
   ResizablePanel,
@@ -8,8 +8,7 @@ import { SearchHeader } from "@/components/SearchHeader";
 import { FilterSidebar } from "@/components/FilterSidebar";
 import { DocumentTable } from "@/components/DocumentTable";
 import { SelectedDocumentsPanel } from "@/components/SelectedDocumentsPanel";
-import { SummaryInlinePanel } from "@/components/SummaryInlinePanel";
-import { DocumentPreviewModal } from "@/components/DocumentPreviewModal";
+import { RightPanel } from "@/components/RightPanel";
 import { Document, FilterState, SummaryQuestion } from "@/types/document";
 import { mockDocuments, summaryQuestions } from "@/data/mockDocuments";
 
@@ -28,7 +27,7 @@ const Index = () => {
   const [previewDocument, setPreviewDocument] = useState<Document | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [questions, setQuestions] = useState<SummaryQuestion[]>([]);
-  const [showSummary, setShowSummary] = useState(false);
+  const stopGenerationRef = useRef(false);
 
   // Filter documents
   const filteredDocuments = useMemo(() => {
@@ -94,17 +93,19 @@ const Index = () => {
     setFilters(initialFilters);
   }, []);
 
-  const [previewOpen, setPreviewOpen] = useState(false);
-
   const handleDocumentClick = useCallback((document: Document) => {
     setPreviewDocument(document);
-    setPreviewOpen(true);
+  }, []);
+
+  const handleStopGeneration = useCallback(() => {
+    stopGenerationRef.current = true;
+    setIsGenerating(false);
   }, []);
 
   // Simulate streaming summary generation
   const handleSummarize = useCallback(async () => {
+    stopGenerationRef.current = false;
     setIsGenerating(true);
-    setShowSummary(true);
 
     const initialQuestions: SummaryQuestion[] = summaryQuestions.map((q, i) => ({
       id: `q-${i}`,
@@ -116,6 +117,8 @@ const Index = () => {
     setQuestions(initialQuestions);
 
     for (let i = 0; i < summaryQuestions.length; i++) {
+      if (stopGenerationRef.current) break;
+
       setQuestions((prev) =>
         prev.map((q, idx) =>
           idx === i ? { ...q, isLoading: true } : q
@@ -135,6 +138,7 @@ const Index = () => {
       let currentAnswer = "";
 
       for (let j = 0; j < answer.length; j++) {
+        if (stopGenerationRef.current) break;
         await new Promise((resolve) => setTimeout(resolve, 10));
         currentAnswer += answer[j];
         const streamedAnswer = currentAnswer;
@@ -145,11 +149,13 @@ const Index = () => {
         );
       }
 
-      setQuestions((prev) =>
-        prev.map((q, idx) =>
-          idx === i ? { ...q, isLoading: false, isComplete: true } : q
-        )
-      );
+      if (!stopGenerationRef.current) {
+        setQuestions((prev) =>
+          prev.map((q, idx) =>
+            idx === i ? { ...q, isLoading: false, isComplete: true } : q
+          )
+        );
+      }
 
       await new Promise((resolve) => setTimeout(resolve, 150));
     }
@@ -189,21 +195,17 @@ const Index = () => {
 
           <ResizableHandle withHandle />
 
-          {/* Summary Panel */}
+          {/* Right Panel with Tabs */}
           <ResizablePanel defaultSize={35} minSize={20}>
-            <SummaryInlinePanel
+            <RightPanel
               questions={questions}
-              isVisible={showSummary || questions.length > 0}
+              isGenerating={isGenerating}
+              onStopGeneration={handleStopGeneration}
+              previewDocument={previewDocument}
             />
           </ResizablePanel>
         </ResizablePanelGroup>
       </div>
-
-      <DocumentPreviewModal
-        document={previewDocument}
-        open={previewOpen}
-        onOpenChange={setPreviewOpen}
-      />
 
       <SelectedDocumentsPanel
         documents={selectedDocuments}
