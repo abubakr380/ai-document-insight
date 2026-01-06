@@ -19,6 +19,25 @@ export interface SummaryQuestion {
   isComplete: boolean;
 }
 
+export interface ComparisonCell {
+  documentId: string;
+  answer: string;
+  isLoading: boolean;
+  isComplete: boolean;
+}
+
+export interface ComparisonColumn {
+  id: string;
+  question: string;
+  cells: ComparisonCell[];
+}
+
+export interface ComparisonData {
+  documents: Document[];
+  columns: ComparisonColumn[];
+  isGenerating: boolean;
+}
+
 export interface FilterState {
   search: string;
   airworthiness: string[];
