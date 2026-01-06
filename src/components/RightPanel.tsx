@@ -1,9 +1,10 @@
-import { FileText, Calendar, User, Plane, Settings2, ExternalLink, CheckCircle2, Loader2, MessageSquare, Sparkles, StopCircle } from "lucide-react";
+import { FileText, Calendar, User, Plane, Settings2, ExternalLink, CheckCircle2, Loader2, MessageSquare, Sparkles, StopCircle, GitCompare } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Document, SummaryQuestion } from "@/types/document";
+import { Document, SummaryQuestion, ComparisonData } from "@/types/document";
+import { ComparisonTable } from "@/components/ComparisonTable";
 import { cn } from "@/lib/utils";
 
 interface RightPanelProps {
@@ -11,9 +12,11 @@ interface RightPanelProps {
   isGenerating: boolean;
   onStopGeneration: () => void;
   previewDocument: Document | null;
+  comparisonData: ComparisonData | null;
+  onStopComparison: () => void;
 }
 
-export function RightPanel({ questions, isGenerating, onStopGeneration, previewDocument }: RightPanelProps) {
+export function RightPanel({ questions, isGenerating, onStopGeneration, previewDocument, comparisonData, onStopComparison }: RightPanelProps) {
   const completedCount = questions.filter((q) => q.isComplete).length;
   const isAllComplete = completedCount === questions.length && questions.length > 0;
 
@@ -29,7 +32,11 @@ export function RightPanel({ questions, isGenerating, onStopGeneration, previewD
         <TabsList className="w-full h-10 bg-transparent">
           <TabsTrigger value="summary" className="flex-1 data-[state=active]:bg-muted">
             <MessageSquare className="h-3.5 w-3.5 mr-1.5" />
-            AI Summary
+            Summary
+          </TabsTrigger>
+          <TabsTrigger value="compare" className="flex-1 data-[state=active]:bg-muted">
+            <GitCompare className="h-3.5 w-3.5 mr-1.5" />
+            Compare
           </TabsTrigger>
           <TabsTrigger value="preview" className="flex-1 data-[state=active]:bg-muted">
             <FileText className="h-3.5 w-3.5 mr-1.5" />
@@ -144,6 +151,22 @@ export function RightPanel({ questions, isGenerating, onStopGeneration, previewD
               </div>
             </ScrollArea>
           </div>
+        )}
+      </TabsContent>
+
+      <TabsContent value="compare" className="flex-1 m-0 overflow-hidden">
+        {!comparisonData ? (
+          <div className="flex h-full flex-col items-center justify-center text-center p-6 bg-muted/20">
+            <div className="mx-auto h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center mb-4">
+              <GitCompare className="h-8 w-8 text-primary" />
+            </div>
+            <p className="text-sm font-medium text-muted-foreground">Document Comparison</p>
+            <p className="text-xs text-muted-foreground/70 mt-1 max-w-[200px]">
+              Select 2+ documents and click "Compare" to generate a comparison table
+            </p>
+          </div>
+        ) : (
+          <ComparisonTable data={comparisonData} onStopGeneration={onStopComparison} />
         )}
       </TabsContent>
 

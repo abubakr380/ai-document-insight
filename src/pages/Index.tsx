@@ -9,7 +9,7 @@ import { FilterSidebar } from "@/components/FilterSidebar";
 import { DocumentTable } from "@/components/DocumentTable";
 import { SelectedDocumentsPanel } from "@/components/SelectedDocumentsPanel";
 import { RightPanel } from "@/components/RightPanel";
-import { Document, FilterState, SummaryQuestion } from "@/types/document";
+import { Document, FilterState, SummaryQuestion, ComparisonData, ComparisonColumn } from "@/types/document";
 import { mockDocuments, summaryQuestions } from "@/data/mockDocuments";
 
 const initialFilters: FilterState = {
@@ -21,13 +21,24 @@ const initialFilters: FilterState = {
   author: "",
 };
 
+const comparisonQuestions = [
+  "Key Focus",
+  "Safety Level",
+  "Maintenance Type",
+  "Required Tools",
+  "Time Estimate",
+];
+
 const Index = () => {
   const [filters, setFilters] = useState<FilterState>(initialFilters);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [previewDocument, setPreviewDocument] = useState<Document | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isComparing, setIsComparing] = useState(false);
   const [questions, setQuestions] = useState<SummaryQuestion[]>([]);
+  const [comparisonData, setComparisonData] = useState<ComparisonData | null>(null);
   const stopGenerationRef = useRef(false);
+  const stopComparisonRef = useRef(false);
 
   // Filter documents
   const filteredDocuments = useMemo(() => {
@@ -102,6 +113,11 @@ const Index = () => {
     setIsGenerating(false);
   }, []);
 
+  const handleStopComparison = useCallback(() => {
+    stopComparisonRef.current = true;
+    setIsComparing(false);
+  }, []);
+
   // Simulate streaming summary generation
   const handleSummarize = useCallback(async () => {
     stopGenerationRef.current = false;
@@ -163,6 +179,161 @@ const Index = () => {
     setIsGenerating(false);
   }, []);
 
+  // Simulate streaming comparison generation
+  const handleCompare = useCallback(async () => {
+    stopComparisonRef.current = false;
+    setIsComparing(true);
+
+    const docs = mockDocuments.filter((doc) => selectedIds.includes(doc.id));
+    
+    // Initialize comparison data
+    const initialColumns: ComparisonColumn[] = comparisonQuestions.map((q, i) => ({
+      id: `col-${i}`,
+      question: q,
+      cells: docs.map((doc) => ({
+        documentId: doc.id,
+        answer: "",
+        isLoading: false,
+        isComplete: false,
+      })),
+    }));
+
+    setComparisonData({
+      documents: docs,
+      columns: initialColumns,
+      isGenerating: true,
+    });
+
+    // Mock answers for each document and question
+    const mockComparisonAnswers: Record<string, string[]> = {
+      "Key Focus": [
+        "Engine overhaul procedures",
+        "- Turbine inspection\n- Blade replacement",
+        "Fuel system maintenance",
+        "Safety compliance audit",
+        "- Performance testing\n- Calibration",
+      ],
+      "Safety Level": [
+        "Critical - requires certification",
+        "High priority",
+        "- Category A\n- Immediate attention",
+        "Standard maintenance",
+        "Critical - ground aircraft",
+      ],
+      "Maintenance Type": [
+        "Scheduled overhaul",
+        "Corrective action",
+        "- Preventive\n- Inspection-based",
+        "Condition-based",
+        "Emergency repair",
+      ],
+      "Required Tools": [
+        "- Torque wrench\n- Borescope\n- Calibration kit",
+        "Standard toolkit",
+        "- Fuel testing kit\n- Pressure gauges",
+        "Inspection equipment",
+        "- Specialized fixtures\n- Dial indicators",
+      ],
+      "Time Estimate": [
+        "8-12 hours",
+        "2-4 hours",
+        "4-6 hours",
+        "1-2 hours",
+        "6-8 hours",
+      ],
+    };
+
+    // Generate answers column by column, row by row
+    for (let colIdx = 0; colIdx < comparisonQuestions.length; colIdx++) {
+      if (stopComparisonRef.current) break;
+
+      const question = comparisonQuestions[colIdx];
+      const answers = mockComparisonAnswers[question] || [];
+
+      for (let rowIdx = 0; rowIdx < docs.length; rowIdx++) {
+        if (stopComparisonRef.current) break;
+
+        const doc = docs[rowIdx];
+        const answer = answers[rowIdx % answers.length] || "N/A";
+
+        // Set loading state
+        setComparisonData((prev) => {
+          if (!prev) return prev;
+          return {
+            ...prev,
+            columns: prev.columns.map((col, ci) =>
+              ci === colIdx
+                ? {
+                    ...col,
+                    cells: col.cells.map((cell) =>
+                      cell.documentId === doc.id
+                        ? { ...cell, isLoading: true }
+                        : cell
+                    ),
+                  }
+                : col
+            ),
+          };
+        });
+
+        // Simulate streaming
+        let currentAnswer = "";
+        for (let charIdx = 0; charIdx < answer.length; charIdx++) {
+          if (stopComparisonRef.current) break;
+          await new Promise((resolve) => setTimeout(resolve, 15));
+          currentAnswer += answer[charIdx];
+          const streamedAnswer = currentAnswer;
+
+          setComparisonData((prev) => {
+            if (!prev) return prev;
+            return {
+              ...prev,
+              columns: prev.columns.map((col, ci) =>
+                ci === colIdx
+                  ? {
+                      ...col,
+                      cells: col.cells.map((cell) =>
+                        cell.documentId === doc.id
+                          ? { ...cell, answer: streamedAnswer }
+                          : cell
+                      ),
+                    }
+                  : col
+              ),
+            };
+          });
+        }
+
+        // Mark complete
+        if (!stopComparisonRef.current) {
+          setComparisonData((prev) => {
+            if (!prev) return prev;
+            return {
+              ...prev,
+              columns: prev.columns.map((col, ci) =>
+                ci === colIdx
+                  ? {
+                      ...col,
+                      cells: col.cells.map((cell) =>
+                        cell.documentId === doc.id
+                          ? { ...cell, isLoading: false, isComplete: true }
+                          : cell
+                      ),
+                    }
+                  : col
+              ),
+            };
+          });
+        }
+
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+    }
+
+    setComparisonData((prev) => (prev ? { ...prev, isGenerating: false } : prev));
+    setIsComparing(false);
+  }, [selectedIds]);
+
   return (
     <div className="flex h-screen flex-col bg-background">
       <SearchHeader
@@ -202,6 +373,8 @@ const Index = () => {
               isGenerating={isGenerating}
               onStopGeneration={handleStopGeneration}
               previewDocument={previewDocument}
+              comparisonData={comparisonData}
+              onStopComparison={handleStopComparison}
             />
           </ResizablePanel>
         </ResizablePanelGroup>
@@ -212,7 +385,9 @@ const Index = () => {
         onRemove={handleSelectDocument}
         onClearAll={handleClearSelection}
         onSummarize={handleSummarize}
+        onCompare={handleCompare}
         isLoading={isGenerating}
+        isComparing={isComparing}
       />
     </div>
   );

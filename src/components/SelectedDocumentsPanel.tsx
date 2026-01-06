@@ -1,4 +1,4 @@
-import { X, Sparkles, FileText } from "lucide-react";
+import { X, Sparkles, FileText, GitCompare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Document } from "@/types/document";
@@ -8,7 +8,9 @@ interface SelectedDocumentsPanelProps {
   onRemove: (id: string) => void;
   onClearAll: () => void;
   onSummarize: () => void;
+  onCompare: () => void;
   isLoading: boolean;
+  isComparing: boolean;
 }
 
 export function SelectedDocumentsPanel({
@@ -16,7 +18,9 @@ export function SelectedDocumentsPanel({
   onRemove,
   onClearAll,
   onSummarize,
+  onCompare,
   isLoading,
+  isComparing,
 }: SelectedDocumentsPanelProps) {
   if (documents.length === 0) {
     return null;
@@ -59,25 +63,48 @@ export function SelectedDocumentsPanel({
         </ScrollArea>
 
         <div className="px-4 py-3 border-t border-border/50 bg-secondary/30">
-          <Button
-            variant="summarize"
-            size="lg"
-            onClick={onSummarize}
-            disabled={isLoading}
-            className="w-full"
-          >
-            {isLoading ? (
-              <>
-                <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                Generating Summary...
-              </>
-            ) : (
-              <>
-                <Sparkles className="h-4 w-4" />
-                Summarize with AI
-              </>
+          <div className="flex gap-2">
+            <Button
+              variant="summarize"
+              size="lg"
+              onClick={onSummarize}
+              disabled={isLoading || isComparing}
+              className="flex-1"
+            >
+              {isLoading ? (
+                <>
+                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                  Generating...
+                </>
+              ) : (
+                <>
+                  <Sparkles className="h-4 w-4" />
+                  Summarize
+                </>
+              )}
+            </Button>
+            {documents.length >= 2 && (
+              <Button
+                variant="outline"
+                size="lg"
+                onClick={onCompare}
+                disabled={isLoading || isComparing}
+                className="flex-1"
+              >
+                {isComparing ? (
+                  <>
+                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                    Comparing...
+                  </>
+                ) : (
+                  <>
+                    <GitCompare className="h-4 w-4" />
+                    Compare
+                  </>
+                )}
+              </Button>
             )}
-          </Button>
+          </div>
         </div>
       </div>
     </div>
